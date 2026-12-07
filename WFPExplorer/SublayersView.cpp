@@ -24,10 +24,7 @@ LRESULT CSublayersView::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPar
 	cm->AddColumn(L"Provider Data", LVCFMT_RIGHT, 90, ColumnType::ProviderData);
 	cm->AddColumn(L"Description", 0, 300, ColumnType::Desc);
 
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 1, 1);
-	images.AddIcon(IconHelper::LoadCached(IDI_SUBLAYER, 16));
-	m_List.SetImageList(images, LVSIL_SMALL);
+	SetListIcons({ IDI_SUBLAYER });
 
 	Refresh();
 

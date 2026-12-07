@@ -31,11 +31,7 @@ LRESULT CProvidersView::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPar
 	cm->AddColumn(L"Provider Data", LVCFMT_RIGHT, 90, ColumnType::ProviderData);
 	cm->AddColumn(L"Description", 0, 450, ColumnType::Desc);
 
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 2, 2);
-	images.AddIcon(IconHelper::LoadCached(IDI_PROVIDER, 16));
-	images.AddIcon(IconHelper::LoadCached(IDI_PROVIDER_PERSISTENT, 16));
-	m_List.SetImageList(images, LVSIL_SMALL);
+	SetListIcons({ IDI_PROVIDER, IDI_PROVIDER_PERSISTENT });
 
 	Refresh();
 

@@ -279,7 +279,7 @@
       </DllDataFileName>
     </Midl>
     <PostBuildEvent>
-      <Command>signtool sign /i DigiCert /fd sha256 /t http://time.digicert.com $(TargetPath)</Command>
+      <Command>signtool sign /a /i DigiCert /fd sha256 /t http://time.digicert.com $(TargetPath)</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -432,6 +432,9 @@
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="WFPExplorer.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="DpiAware.manifest" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\callback.ico" />

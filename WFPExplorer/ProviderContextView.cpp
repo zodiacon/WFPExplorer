@@ -35,11 +35,7 @@ LRESULT CProviderContextView::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM 
 	cm->AddColumn(L"Provider", 0, 240, ColumnType::Provider);
 	cm->AddColumn(L"Description", 0, 300, ColumnType::Desc);
 
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 2, 2);
-	images.AddIcon(IconHelper::LoadCached(IDI_CONTEXT, 16));
-	//images.AddIcon(IconHelper::LoadCached(IDI_PROVIDER_PERSISTENT, 16));
-	m_List.SetImageList(images, LVSIL_SMALL);
+	SetListIcons({ IDI_CONTEXT });
 
 	Refresh();
 

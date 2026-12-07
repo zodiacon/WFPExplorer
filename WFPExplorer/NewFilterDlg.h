@@ -20,6 +20,7 @@ public:
 		COMMAND_ID_HANDLER(IDC_LAYER_PROP, OnLayerProperties)
 		COMMAND_ID_HANDLER(IDC_SUBLAYER_PROP, OnSublayerProperties)
 		COMMAND_ID_HANDLER(IDC_PROVIDER_PROP, OnProviderProperties)
+		CHAIN_MSG_MAP(CDialogHelper<CNewFilterDlg>)
 	END_MSG_MAP()
 
 	// Handler prototypes (uncomment arguments if needed):

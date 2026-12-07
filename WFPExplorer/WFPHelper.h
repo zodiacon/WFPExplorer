@@ -23,5 +23,14 @@ struct WFPHelper abstract final {
 	static int ShowProviderProperties(WFPEngine& engine, FWPM_PROVIDER* provider);
 	static int ShowCalloutProperties(WFPEngine& engine, FWPM_CALLOUT* callout);
 	static bool Sort(FWP_VALUE const& v1, FWP_VALUE const& v2, bool asc);
+
+	//
+	// image lists of the app's icons in the small icon size for the DPI of a window (16 at 96 DPI). Call these again
+	// when the window's DPI changes (WM_DPICHANGED_AFTERPARENT for a child): they replace the image list the window has
+	// and destroy the old one
+	//
+	static HIMAGELIST CreateIconList(HWND hWnd, std::span<UINT const> icons);
+	static void SetListViewIcons(HWND hListView, std::span<UINT const> icons);
+	static void SetTreeViewIcons(HWND hTreeView, std::span<UINT const> icons);
 };
 

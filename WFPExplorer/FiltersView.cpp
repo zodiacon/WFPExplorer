@@ -142,12 +142,7 @@ LRESULT CFiltersView::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	cm->AddColumn(L"Description", 0, 180, ColumnType::Desc);
 	cm->AddColumn(L"Sublayer", LVCFMT_LEFT, 250, ColumnType::SubLayer);
 
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 6, 4);
-	UINT icons[] = { IDI_FILTER, IDI_FILTER_PERMIT, IDI_FILTER_BLOCK, IDI_FILTER_REFRESH, IDI_CALLOUT };
-	for (auto icon : icons)
-		images.AddIcon(IconHelper::LoadCached(icon, 16));
-	m_List.SetImageList(images, LVSIL_SMALL);
+	SetListIcons({ IDI_FILTER, IDI_FILTER_PERMIT, IDI_FILTER_BLOCK, IDI_FILTER_REFRESH, IDI_CALLOUT });
 
 	return 0;
 }

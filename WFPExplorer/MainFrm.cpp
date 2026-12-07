@@ -15,6 +15,8 @@
 #include "ProviderContextView.h"
 #include "MainFrm.h"
 #include <ToolbarHelper.h>
+#include <DpiHelper.h>
+#include "WFPHelper.h"
 #include "AppSettings.h"
 #include "HierarchyView.h"
 #include "LayerMapView.h"
@@ -50,49 +52,19 @@ LRESULT CMainFrame::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/
 
 	CreateSimpleStatusBar();
 	m_StatusBar.SubclassWindow(m_hWndStatusBar);
-	int parts[] = { 120, 240, 360, 480, 600, 720, 840 };
-	m_StatusBar.SetParts(_countof(parts), parts);
-	m_StatusBar.RedrawWindow();
+	SetStatusParts();
 
-	ToolBarButtonInfo const buttons[] = {
-		{ ID_VIEW_REFRESH, IDI_REFRESH },
-		{ 0 },
-		{ ID_EDIT_PROPERTIES, IDI_PROPERTIES },
-		{ 0 },
-		{ ID_VIEW_HIERARCHY, IDI_TREE },
-		{ ID_VIEW_SESSIONS, IDI_SESSION },
-		{ ID_VIEW_PROVIDERS, IDI_PROVIDER },
-		{ ID_VIEW_FILTERS, IDI_FILTER },
-		{ ID_VIEW_LAYERS, IDI_LAYERS },
-		{ ID_VIEW_NETWORKEVENTS, IDI_EVENT },
-		{ ID_VIEW_SUBLAYERS, IDI_SUBLAYER },
-		{ ID_VIEW_CALLOUTS, IDI_CALLOUT },
-		{ ID_VIEW_PROVIDERCONTEXTS, IDI_CONTEXT },
-		{ 0 },
-		{ ID_EDIT_FIND, IDI_FIND },
-		{ ID_EDIT_FINDNEXT, IDI_FIND_NEXT },
-		{ 0},
-		{ ID_OPTIONS_ALWAYSONTOP, IDI_PIN },
-	};
 	CreateSimpleReBar(ATL_SIMPLE_REBAR_NOBORDER_STYLE);
-	auto tb = ToolbarHelper::CreateAndInitToolBar(m_hWnd, buttons, _countof(buttons));
-	AddSimpleReBarBand(tb);
-	UIAddToolBar(tb);
+	m_ToolBar = ToolbarHelper::CreateAndInitToolBar(m_hWnd, s_ToolBarButtons, _countof(s_ToolBarButtons));
+	AddSimpleReBarBand(m_ToolBar);
+	UIAddToolBar(m_ToolBar);
 
 	//m_view.m_bTabCloseButton = false;
 	m_hWndClient = m_Tabs.Create(m_hWnd, rcDefault, nullptr,
 		WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, 0);
 	// room for the titles of the map tabs ("Map: <layer>", "Callout: <callout>")
 	m_Tabs.SetMaxTabTextLength(60);
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32, 8, 4);
-	UINT icons[] = {
-		IDI_SESSION, IDI_FILTER, IDI_PROVIDER, IDI_LAYERS, IDI_SUBLAYER, IDI_CALLOUT,
-		IDI_CONTEXT, IDI_TREE, IDI_EVENT,
-	};
-	for (auto icon : icons)
-		images.AddIcon(IconHelper::LoadCached(icon, 16));
-	m_Tabs.SetImageList(images);
+	SetTabIcons();
 
 	CMessageLoop* pLoop = _Module.GetMessageLoop();
 	pLoop->AddMessageFilter(this);
@@ -101,10 +73,7 @@ LRESULT CMainFrame::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/
 	CMenuHandle menuMain = GetMenu();
 	m_Tabs.SetWindowMenu(menuMain.GetSubMenu(WINDOW_MENU_POSITION));
 
-	LOGFONT lf;
-	((CFontHandle)m_Tabs.GetFont()).GetLogFont(lf);
-	wcscpy_s(lf.lfFaceName, L"Consolas");
-	m_MonoFont.CreateFontIndirect(&lf);
+	CreateFonts();
 
 	if (!m_Engine.Open()) {
 		AtlMessageBox(nullptr, L"Failed to open WFP Engine", IDR_MAINFRAME, MB_ICONERROR);
@@ -120,11 +89,122 @@ LRESULT CMainFrame::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/
 		UISetCheck(ID_OPTIONS_DARKMODE, true);
 	}
 
-	m_DefaultFont.Attach(AtlCreateControlFont());
 	ApplyFont();
 
 	PostMessage(WM_COMMAND, ID_VIEW_HIERARCHY);
 
+	return 0;
+}
+
+ToolBarButtonInfo const CMainFrame::s_ToolBarButtons[18] = {
+	{ ID_VIEW_REFRESH, IDI_REFRESH },
+	{ 0 },
+	{ ID_EDIT_PROPERTIES, IDI_PROPERTIES },
+	{ 0 },
+	{ ID_VIEW_HIERARCHY, IDI_TREE },
+	{ ID_VIEW_SESSIONS, IDI_SESSION },
+	{ ID_VIEW_PROVIDERS, IDI_PROVIDER },
+	{ ID_VIEW_FILTERS, IDI_FILTER },
+	{ ID_VIEW_LAYERS, IDI_LAYERS },
+	{ ID_VIEW_NETWORKEVENTS, IDI_EVENT },
+	{ ID_VIEW_SUBLAYERS, IDI_SUBLAYER },
+	{ ID_VIEW_CALLOUTS, IDI_CALLOUT },
+	{ ID_VIEW_PROVIDERCONTEXTS, IDI_CONTEXT },
+	{ 0 },
+	{ ID_EDIT_FIND, IDI_FIND },
+	{ ID_EDIT_FINDNEXT, IDI_FIND_NEXT },
+	{ 0},
+	{ ID_OPTIONS_ALWAYSONTOP, IDI_PIN },
+};
+
+// the status bar's parts: their right edges at 96 DPI, scaled to the window's
+void CMainFrame::SetStatusParts() {
+	int parts[] = { 120, 240, 360, 480, 600, 720, 840 };
+	UINT dpi = DpiHelper::GetDpi(m_hWnd);
+	for (auto& part : parts)
+		part = DpiHelper::Scale(part, dpi);
+	m_StatusBar.SetParts(_countof(parts), parts);
+	m_StatusBar.RedrawWindow();
+}
+
+// the tabs' icons (the indices AddPage gets) in the small icon size for the window's DPI
+void CMainFrame::SetTabIcons() {
+	static UINT const icons[] = {
+		IDI_SESSION, IDI_FILTER, IDI_PROVIDER, IDI_LAYERS, IDI_SUBLAYER, IDI_CALLOUT,
+		IDI_CONTEXT, IDI_TREE, IDI_EVENT,
+	};
+	// the tab view destroys the image list it has when it's destroyed, but not one it gives back
+	if (auto old = m_Tabs.SetImageList(WFPHelper::CreateIconList(m_hWnd, icons)))
+		ImageList_Destroy(old);
+}
+
+//
+// the fonts the frame makes, for the window's DPI: the control font (the views' font, unless the user picked one)
+// and the monospaced font of the numeric columns
+//
+void CMainFrame::CreateFonts() {
+	UINT dpi = DpiHelper::GetDpi(m_hWnd);
+	if (m_DefaultFont)
+		m_DefaultFont.DeleteObject();
+	m_DefaultFont.Attach(DpiHelper::CreateControlFont(dpi));
+
+	LOGFONT lf;
+	m_DefaultFont.GetLogFont(lf);
+	wcscpy_s(lf.lfFaceName, L"Consolas");
+	if (m_MonoFont)
+		m_MonoFont.DeleteObject();
+	m_MonoFont.CreateFontIndirect(&lf);
+}
+
+//
+// the tool bar's images in the size for its DPI, and its band sized to fit its buttons (as AddSimpleReBarBand does)
+//
+void CMainFrame::UpdateToolBar() {
+	ToolbarHelper::UpdateToolBarImages(m_ToolBar, s_ToolBarButtons, _countof(s_ToolBarButtons));
+	int count = m_ToolBar.GetButtonCount();
+	if (count == 0)
+		return;
+
+	CRect last, first;
+	m_ToolBar.GetItemRect(count - 1, &last);
+	m_ToolBar.GetItemRect(0, &first);
+	CReBarCtrl rebar(m_hWndToolBar);
+	int band = rebar.IdToIndex(0);
+	if (band < 0)
+		band = 0;
+	REBARBANDINFO rbbi{ sizeof(rbbi) };
+	rbbi.fMask = RBBIM_CHILDSIZE | RBBIM_SIZE | RBBIM_IDEALSIZE;
+	rbbi.cxMinChild = first.right;
+	rbbi.cyMinChild = last.Height();
+	rbbi.cx = rbbi.cxIdeal = last.right;
+	rebar.SetBandInfo(band, &rbbi);
+	UpdateLayout();
+}
+
+//
+// the window moved to a monitor with another DPI (or its monitor's DPI changed). The tab view's tabs get their icons
+// now, before the tab control lays itself out for the DPI (its WM_DPICHANGED_AFTERPARENT comes after this);
+// the window takes the rectangle Windows suggests. The views and their controls get WM_DPICHANGED_AFTERPARENT
+// after this returns: the fonts are set on them after that (see OnAfterDpiChanged), so that a control scaling
+// its font for the DPI doesn't scale a font that's already for it
+//
+LRESULT CMainFrame::OnDpiChanged(UINT, WPARAM, LPARAM lp, BOOL&) {
+	SetTabIcons();
+	SetStatusParts();
+	InitMenu(GetMenu());
+	DrawMenuBar();
+
+	auto rc = reinterpret_cast<RECT const*>(lp);
+	SetWindowPos(nullptr, rc, SWP_NOZORDER | SWP_NOACTIVATE);
+
+	PostMessage(WM_AFTER_DPICHANGED);
+	return 0;
+}
+
+LRESULT CMainFrame::OnAfterDpiChanged(UINT, WPARAM, LPARAM, BOOL&) {
+	UpdateToolBar();
+	CreateFonts();
+	ApplyFont();
 	return 0;
 }
 
@@ -176,7 +256,8 @@ void CMainFrame::InitMenu(HMENU hMenu) {
 		{ ID_NEW_PROVIDER, IDI_PROVIDER },
 		{ ID_NEW_SUBLAYER, IDI_SUBLAYER },
 	};
-	WTLHelper::InitMenu(hMenu, commands, _countof(commands));
+	// the icons in the small icon size for the window's DPI
+	WTLHelper::InitMenu(hMenu, commands, _countof(commands), DpiHelper::SmallIconSize(m_hWnd));
 }
 
 void CMainFrame::UpdateUI() {
@@ -197,9 +278,8 @@ void CMainFrame::SetAlwaysOnTop(bool onTop) {
 }
 
 LRESULT CMainFrame::OnDestroy(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled) {
-	WINDOWPLACEMENT wp{ sizeof(wp) };
-	GetWindowPlacement(&wp);
-	AppSettings::Get().MainWindowPlacement(wp);
+	// with the DPI it's for (MainWindowPlacementDpi)
+	AppSettings::Get().SaveWindowPosition(m_hWnd, L"MainWindowPlacement");
 	auto pLoop = _Module.GetMessageLoop();
 	pLoop->RemoveMessageFilter(this);
 	pLoop->RemoveIdleHandler(this);
@@ -216,9 +296,10 @@ LRESULT CMainFrame::OnShowWindow(UINT, WPARAM, LPARAM, BOOL&) {
 	static bool shown = false;
 	if (!shown) {
 		shown = true;
-		auto wp = AppSettings::Get().MainWindowPlacement();
-		if (wp.showCmd)
-			SetWindowPlacement(&wp);
+		// on its monitor, in the size it was saved with, scaled if that monitor's DPI is different now
+		auto& settings = AppSettings::Get();
+		if (settings.MainWindowPlacement().showCmd)
+			settings.LoadWindowPosition(m_hWnd, L"MainWindowPlacement");
 		SetAlwaysOnTop(AppSettings::Get().AlwaysOnTop());
 	}
 	return 0;
@@ -492,22 +573,38 @@ LRESULT CMainFrame::OnUpdateDarkMode(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*
 
 LRESULT CMainFrame::OnOptionsFont(WORD, WORD, HWND, BOOL&) {
 	auto& settings = AppSettings::Get();
+	// the font dialog's sizes are for the screen DC's DPI (the system DPI), the saved font's for FontDpi,
+	// the default font's for the window's DPI
+	int dialogDpi = FontDialogDpi();
 	auto lf = settings.Font();
-	if (lf.lfFaceName[0] == 0)
+	if (lf.lfFaceName[0] == 0) {
 		((CFontHandle)(HFONT)m_DefaultFont).GetLogFont(lf);
+		lf.lfHeight = DpiHelper::Scale(lf.lfHeight, dialogDpi, DpiHelper::GetDpi(m_hWnd));
+	}
+	else {
+		lf.lfHeight = DpiHelper::Scale(lf.lfHeight, dialogDpi, settings.FontDpi());
+	}
+	lf.lfWidth = 0;
 
 	CFontDialog dlg(&lf, CF_EFFECTS | CF_SCREENFONTS, nullptr, m_hWnd);
 	auto ok = WTLHelper::InvokeFontDialog(dlg);
 	if (ok) {
 		settings.Font(dlg.m_lf);
+		settings.FontDpi(dialogDpi);
 		ApplyFont();
 	}
 
 	return 0;
 }
 
+int CMainFrame::FontDialogDpi() {
+	CClientDC dc(nullptr);
+	return dc.GetDeviceCaps(LOGPIXELSY);
+}
+
 void CMainFrame::ApplyFont() {
-	auto lf = AppSettings::Get().Font();
+	auto& settings = AppSettings::Get();
+	auto lf = settings.Font();
 	HFONT hFont;
 	if (lf.lfFaceName[0] == 0) {
 		// no custom font chosen (or explicitly reset): fall back to the natural
@@ -515,6 +612,10 @@ void CMainFrame::ApplyFont() {
 		hFont = m_DefaultFont;
 	}
 	else {
+		// the user's font in the size for the window's DPI
+		UINT dpi = DpiHelper::GetDpi(m_hWnd);
+		lf.lfHeight = DpiHelper::Scale(lf.lfHeight, dpi, settings.FontDpi());
+		lf.lfWidth = DpiHelper::Scale(lf.lfWidth, dpi, settings.FontDpi());
 		if (m_Font.m_hFont)
 			m_Font.DeleteObject();
 		m_Font.CreateFontIndirect(&lf);

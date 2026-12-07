@@ -1,6 +1,7 @@
 #include "pch.h"
 #include <IconHelper.h>
 #include "LayerFieldsPage.h"
+#include "WFPHelper.h"
 #include <WFPEngine.h>
 #include "StringHelper.h"
 #include <SortHelper.h>
@@ -38,7 +39,7 @@ int CLayerFieldsPage::GetRowImage(HWND, int row, int) const {
 }
 
 LRESULT CLayerFieldsPage::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
-	InitDynamicLayout(false);
+	InitDynamicLayoutDpi(false);
 	m_List.Attach(GetDlgItem(IDC_LIST));
 	m_List.SetExtendedListViewStyle(LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT);
 
@@ -57,10 +58,12 @@ LRESULT CLayerFieldsPage::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
 	cm->AddColumn(L"Type", 0, 80);
 	cm->AddColumn(L"Data Type", 0, 150);
 
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 2, 2);
-	images.AddIcon(IconHelper::LoadCached(IDI_FIELD, 16));
-	m_List.SetImageList(images, LVSIL_SMALL);
+	SetListIcons();
 
 	return 0;
+}
+
+void CLayerFieldsPage::SetListIcons() {
+	static UINT const icons[] = { IDI_FIELD };
+	WFPHelper::SetListViewIcons(m_List, icons);
 }

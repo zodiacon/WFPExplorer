@@ -430,10 +430,7 @@ LRESULT CNetEventsView::OnCreate(UINT, WPARAM, LPARAM, BOOL&) {
 	m_hWndClient = m_List.Create(m_hWnd, rcDefault, nullptr,
 		WS_CHILD | WS_VISIBLE | LVS_OWNERDATA | LVS_REPORT);
 	m_List.SetExtendedListViewStyle(LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP | LVS_EX_HEADERDRAGDROP);
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 1, 1);
-	images.AddIcon(IconHelper::LoadCached(IDI_EVENT, 16));
-	m_List.SetImageList(images, LVSIL_SMALL);
+	SetListIcons({ IDI_EVENT });
 
 	auto cm = GetColumnManager(m_List);
 	cm->AddColumn(L"Type", 0, 150, ColumnType::Type);

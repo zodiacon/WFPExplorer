@@ -27,10 +27,9 @@ LRESULT CNewFilterDlg::ReportOpenEngineFailure(PCWSTR errorText) const {
 LRESULT CNewFilterDlg::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
 	SetDialogIcon(IDI_FILTER);
 	UINT ids[] = { IDC_PROVIDER_PROP, IDC_LAYER_PROP, IDC_SUBLAYER_PROP };
-	for (auto id : ids) {
-		CButton button(GetDlgItem(id));
-		button.SetIcon(IconHelper::LoadCached(IDI_INFO, 16));
-	}
+	// remembered, so they're loaded again in the size for a new DPI
+	for (auto id : ids)
+		AddIconToButton(id, IDI_INFO);
 
 	struct {
 		PCWSTR text;

@@ -26,10 +26,7 @@ LRESULT CLayersView::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*
 	cm->AddColumn(L"Default Sublayer", 0, 250, ColumnType::DefaultSubLayer);
 	cm->AddColumn(L"Description", 0, 180, ColumnType::Desc);
 
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 1, 1);
-	images.AddIcon(IconHelper::LoadCached(IDI_LAYERS, 16));
-	m_List.SetImageList(images, LVSIL_SMALL);
+	SetListIcons({ IDI_LAYERS });
 
 	Refresh();
 

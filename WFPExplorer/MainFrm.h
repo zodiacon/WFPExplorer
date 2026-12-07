@@ -6,6 +6,7 @@
 #include "Interfaces.h"
 #include <NativeCustomTabView.h>
 #include <WTLHelper.h>
+#include <ToolbarHelper.h>
 
 class CMainFrame :
 	public CFrameWindowImpl<CMainFrame>,
@@ -45,6 +46,8 @@ public:
 		MESSAGE_HANDLER(WM_MENUSELECT, [](auto, auto, auto, auto) { return 0; })
 		COMMAND_ID_HANDLER(ID_OPTIONS_DARKMODE, OnToggleDarkMode)
 		MESSAGE_HANDLER(WM_UPDATE_DARKMODE, OnUpdateDarkMode)
+		MESSAGE_HANDLER(WM_DPICHANGED, OnDpiChanged)
+		MESSAGE_HANDLER(WM_AFTER_DPICHANGED, OnAfterDpiChanged)
 		COMMAND_ID_HANDLER(ID_OPTIONS_FONT, OnOptionsFont)
 		COMMAND_ID_HANDLER(ID_OPTIONS_RESETFONT, OnResetFont)
 		MESSAGE_HANDLER(WM_CREATE, OnCreate)
@@ -81,6 +84,16 @@ private:
 	void UpdateMapOptions();
 	void SetAlwaysOnTop(bool ontop);
 	void ApplyFont();
+	void SetStatusParts();
+	void SetTabIcons();
+	void CreateFonts();
+	void UpdateToolBar();
+	// the DPI of the font dialog's LOGFONTs (the screen DC's)
+	static int FontDialogDpi();
+
+	// posted by OnDpiChanged, to finish after the child windows have handled their WM_DPICHANGED_AFTERPARENT
+	static const UINT WM_AFTER_DPICHANGED = WM_APP + 57;
+	static ToolBarButtonInfo const s_ToolBarButtons[18];
 
 	LRESULT OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnDestroy(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled);
@@ -111,6 +124,8 @@ private:
 	LRESULT OnFind(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnToggleDarkMode(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/);
 	LRESULT OnUpdateDarkMode(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
+	LRESULT OnDpiChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
+	LRESULT OnAfterDpiChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnOptionsFont(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/);
 	LRESULT OnResetFont(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/);
 	LRESULT OnNewProvider(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/);
@@ -122,6 +137,7 @@ private:
 	CFont m_Font;
 	CFont m_DefaultFont;
 	CNativeCustomTabView m_Tabs;
+	CToolBarCtrl m_ToolBar;
 	CMultiPaneStatusBarCtrl m_StatusBar;
 	CFindReplaceDialog* m_pFindDlg{ nullptr };
 	CString m_SearchText;

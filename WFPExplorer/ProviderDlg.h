@@ -15,6 +15,7 @@ public:
 		COMMAND_ID_HANDLER(IDOK, OnCloseCmd)
 		COMMAND_ID_HANDLER(IDCANCEL, OnCloseCmd)
 		COMMAND_ID_HANDLER(IDC_GENERATE, OnGenerateKey)
+		CHAIN_MSG_MAP(CDialogHelper<CProviderDlg>)
 	END_MSG_MAP()
 
 	// Handler prototypes (uncomment arguments if needed):

@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "LayerMapView.h"
 #include "WFPHelper.h"
+#include <DpiHelper.h>
+#include <ListViewhelper.h>
 #include "StringHelper.h"
 #include "AppSettings.h"
 #include <WFPEnumerators.h>
@@ -710,8 +712,10 @@ LRESULT CLayerMapView::OnCreate(UINT, WPARAM, LPARAM, BOOL&) {
 	// the label tip shows a name that doesn't fit
 	m_List.SetExtendedListViewStyle(LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP | LVS_EX_LABELTIP);
 	// narrow enough for the list's pane, so that the counts show
-	m_List.InsertColumn(0, m_Kind == MapKind::Layer ? L"Layer" : L"Callout", LVCFMT_LEFT, 230);
-	m_List.InsertColumn(1, L"Filters", LVCFMT_RIGHT, 55);
+	// widths at 96 DPI, scaled to the list's, and following it when it changes
+	m_List.InsertColumn(0, m_Kind == MapKind::Layer ? L"Layer" : L"Callout", LVCFMT_LEFT, DpiHelper::Scale(230, m_List));
+	m_List.InsertColumn(1, L"Filters", LVCFMT_RIGHT, DpiHelper::Scale(55, m_List));
+	ListViewHelper::EnableColumnDpiScaling(m_List);
 
 	m_Graph.Create(m_Splitter, 0, 0, 0, 0, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, NGCS_READONLY);
 	m_Graph.SetDlgCtrlID(IdGraph);

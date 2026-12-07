@@ -5,6 +5,7 @@
 #include "Interfaces.h"
 #include "resource.h"
 #include <WTLHelper.h>
+#include "WFPHelper.h"
 
 template<typename T>
 class CGenericListViewBase abstract :
@@ -75,7 +76,21 @@ protected:
 	using BaseFrame = CFrameView<T, IMainFrame>;
 	explicit CGenericListViewBase(IMainFrame* frame) : BaseFrame(frame) {}
 
+	// the icons of the rows: in the small icon size for the list's DPI, made again when its DPI changes
+	void SetListIcons(std::initializer_list<UINT> icons) {
+		m_ListIcons.assign(icons);
+		WFPHelper::SetListViewIcons(m_List, m_ListIcons);
+	}
+
+	LRESULT OnDpiChangedAfterParent(UINT, WPARAM, LPARAM, BOOL& bHandled) {
+		if (!m_ListIcons.empty())
+			WFPHelper::SetListViewIcons(m_List, m_ListIcons);
+		bHandled = FALSE;
+		return 0;
+	}
+
 	BEGIN_MSG_MAP(CGenericListViewBase)
+		MESSAGE_HANDLER(WM_DPICHANGED_AFTERPARENT, OnDpiChangedAfterParent)
 		MESSAGE_HANDLER(CFindReplaceDialog::GetFindReplaceMsg(), OnFind)
 		CHAIN_MSG_MAP(CVirtualListView<T>)
 		CHAIN_MSG_MAP(CCustomDraw<T>)
@@ -86,4 +101,7 @@ protected:
 	END_MSG_MAP()
 
 	CListViewCtrl m_List;
+
+private:
+	std::vector<UINT> m_ListIcons;
 };

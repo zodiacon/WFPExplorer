@@ -196,20 +196,26 @@ LRESULT CHierarchyView::OnCreate(UINT, WPARAM, LPARAM, BOOL&) {
 	m_CalloutsView = new CCalloutsView(Frame(), m_Engine);
 	m_CalloutsView->Create(m_Splitter, rcDefault, nullptr, WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS);
 
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32, 8, 4);
-	UINT icons[] = {
-		IDI_FILTER, IDI_LAYERS, IDI_CALLOUT,
-	};
-	for (auto icon : icons)
-		images.AddIcon(IconHelper::LoadCached(icon, 16));
-	m_Tree.SetImageList(images);
+	SetTreeIcons();
 
 	m_Splitter.SetSplitterPane(0, m_Tree);
 	m_Splitter.SetSplitterPosPct(20);
 
 	Refresh();
 
+	return 0;
+}
+
+void CHierarchyView::SetTreeIcons() {
+	static UINT const icons[] = {
+		IDI_FILTER, IDI_LAYERS, IDI_CALLOUT,
+	};
+	WFPHelper::SetTreeViewIcons(m_Tree, icons);
+}
+
+LRESULT CHierarchyView::OnDpiChangedAfterParent(UINT, WPARAM, LPARAM, BOOL& bHandled) {
+	SetTreeIcons();
+	bHandled = FALSE;
 	return 0;
 }
 

@@ -2,6 +2,7 @@
 
 #include <DialogHelper.h>
 #include "resource.h"
+#include "DynamicLayoutDpi.h"
 #include <VirtualListView.h>
 #include <WFPEnumerators.h>
 
@@ -11,6 +12,7 @@ class CFiltersListPage :
 	public CPropertyPageImpl<CFiltersListPage>,
 	public CVirtualListView<CFiltersListPage>,
 	public CDynamicDialogLayout<CFiltersListPage>,
+	public CDynamicLayoutDpi<CFiltersListPage>,
 	public CDialogHelper<CFiltersListPage> {
 public:
 	enum { IDD = IDD_LAYERFIELDS };
@@ -23,6 +25,8 @@ public:
 
 	BEGIN_MSG_MAP(CFiltersListPage)
 		MESSAGE_HANDLER(WM_INITDIALOG, OnInitDialog)
+		MESSAGE_HANDLER(WM_DPICHANGED_AFTERPARENT, [this](UINT, WPARAM, LPARAM, BOOL& handled) { SetListIcons(); handled = FALSE; return 0; })
+		CHAIN_MSG_MAP(CDynamicLayoutDpi<CFiltersListPage>)
 		CHAIN_MSG_MAP(CDynamicDialogLayout<CFiltersListPage>)
 		CHAIN_MSG_MAP(CVirtualListView<CFiltersListPage>)
 	END_MSG_MAP()
@@ -41,6 +45,7 @@ private:
 	//	LRESULT NotifyHandler(int /*idCtrl*/, LPNMHDR /*pnmh*/, BOOL& /*bHandled*/)
 
 	LRESULT OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
+	void SetListIcons();
 
 private:
 	WFPEngine& m_Engine;

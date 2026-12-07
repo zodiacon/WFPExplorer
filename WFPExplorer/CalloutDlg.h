@@ -18,6 +18,7 @@ public:
 		COMMAND_ID_HANDLER(IDCANCEL, OnCloseCmd)
 		COMMAND_ID_HANDLER(IDC_PROVIDER_PROP, OnShowProvider)
 		COMMAND_ID_HANDLER(IDC_LAYER_PROP, OnShowLayer)
+		CHAIN_MSG_MAP(CDialogHelper<CCalloutDlg>)
 	END_MSG_MAP()
 
 	// Handler prototypes (uncomment arguments if needed):

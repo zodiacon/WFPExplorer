@@ -94,11 +94,7 @@ LRESULT CSessionsView::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 	cm->AddColumn(L"Kernel?", 0, 80, ColumnType::KernelMode);
 	cm->AddColumn(L"Description", 0, 180, ColumnType::Desc);
 
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 2, 2);
-	images.AddIcon(IconHelper::LoadCached(IDI_SESSION, 16));
-	images.AddIcon(IconHelper::LoadCached(IDI_SESSION_DYNAMIC, 16));
-	m_List.SetImageList(images, LVSIL_SMALL);
+	SetListIcons({ IDI_SESSION, IDI_SESSION_DYNAMIC });
 
 	Refresh();
 

@@ -19,6 +19,11 @@ public:
 		SETTING(MapColorByProvider, 0, SettingType::Bool);
 		SETTING(LayerPropertiesSize, SIZE{}, SettingType::Binary);
 		SETTING(FilterPropertiesSize, SIZE{}, SettingType::Binary);
+		// the DPI each size (and the font) was saved at; 96 for those saved before the app was DPI aware
+		SETTING(MainWindowPlacementDpi, 96, SettingType::Int32);
+		SETTING(LayerPropertiesSizeDpi, 96, SettingType::Int32);
+		SETTING(FilterPropertiesSizeDpi, 96, SettingType::Int32);
+		SETTING(FontDpi, 96, SettingType::Int32);
 	END_SETTINGS
 
 	DEF_SETTING(DarkMode, bool)
@@ -35,5 +40,9 @@ public:
 	DEF_SETTING(MapColorByProvider, bool)
 	DEF_SETTING(LayerPropertiesSize, SIZE)
 	DEF_SETTING(FilterPropertiesSize, SIZE)
+	DEF_SETTING(MainWindowPlacementDpi, int)
+	DEF_SETTING(LayerPropertiesSizeDpi, int)
+	DEF_SETTING(FilterPropertiesSizeDpi, int)
+	DEF_SETTING(FontDpi, int)
 };
 

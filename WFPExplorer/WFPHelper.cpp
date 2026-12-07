@@ -19,6 +19,8 @@
 
 #include <IconPropertySheet.h>
 #include <ResizablePropertySheet.h>
+#include <IconHelper.h>
+#include <DpiHelper.h>
 
 class CPropertiesSheet : public CIconPropertySheetImpl<CPropertiesSheet, CResizablePropertySheetImpl<CPropertiesSheet>> {
 public:
@@ -145,9 +147,10 @@ int WFPHelper::ShowLayerProperties(WFPEngine& engine, FWPM_LAYER* layer) {
 	sheet.AddPage(filterPage);
 	// the size the user gave the sheet last time
 	auto& settings = AppSettings::Get();
-	sheet.SetSize(settings.LayerPropertiesSize());
+	sheet.SetSize(settings.LayerPropertiesSize(), settings.LayerPropertiesSizeDpi());
 	auto result = (int)sheet.DoModal();
 	settings.LayerPropertiesSize(sheet.GetSize());
+	settings.LayerPropertiesSizeDpi(sheet.GetSizeDpi());
 	return result;
 }
 
@@ -167,9 +170,10 @@ int WFPHelper::ShowFilterProperties(WFPEngine& engine, FWPM_FILTER* filter) {
 		sheet.AddPage(cond);
 	}
 	auto& settings = AppSettings::Get();
-	sheet.SetSize(settings.FilterPropertiesSize());
+	sheet.SetSize(settings.FilterPropertiesSize(), settings.FilterPropertiesSizeDpi());
 	auto result = (int)sheet.DoModal();
 	settings.FilterPropertiesSize(sheet.GetSize());
+	settings.FilterPropertiesSizeDpi(sheet.GetSizeDpi());
 	return result;
 }
 
@@ -188,6 +192,26 @@ int WFPHelper::ShowProviderProperties(WFPEngine& engine, FWPM_PROVIDER* provider
 int WFPHelper::ShowCalloutProperties(WFPEngine& engine, FWPM_CALLOUT* callout) {
 	CCalloutDlg dlg(engine, callout);
 	return (int)dlg.DoModal();
+}
+
+HIMAGELIST WFPHelper::CreateIconList(HWND hWnd, std::span<UINT const> icons) {
+	int size = DpiHelper::SmallIconSize(hWnd);
+	CImageList images;
+	images.Create(size, size, ILC_COLOR32 | ILC_MASK, (int)icons.size(), 4);
+	for (auto icon : icons)
+		images.AddIcon(IconHelper::LoadCached(icon, size));
+	return images.Detach();
+}
+
+void WFPHelper::SetListViewIcons(HWND hListView, std::span<UINT const> icons) {
+	// a list view destroys the image list it has when it's destroyed, but not one it gives back
+	if (auto old = CListViewCtrl(hListView).SetImageList(CreateIconList(hListView, icons), LVSIL_SMALL))
+		ImageList_Destroy(old);
+}
+
+void WFPHelper::SetTreeViewIcons(HWND hTreeView, std::span<UINT const> icons) {
+	if (auto old = CTreeViewCtrl(hTreeView).SetImageList(CreateIconList(hTreeView, icons), TVSIL_NORMAL))
+		ImageList_Destroy(old);
 }
 
 namespace {

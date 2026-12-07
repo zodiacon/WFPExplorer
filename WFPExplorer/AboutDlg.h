@@ -14,6 +14,7 @@ public:
 		NOTIFY_CODE_HANDLER(NM_RETURN, OnClickSyslink)
 		COMMAND_ID_HANDLER(IDOK, OnCloseCmd)
 		COMMAND_ID_HANDLER(IDCANCEL, OnCloseCmd)
+		CHAIN_MSG_MAP(CDialogHelper<CAboutDlg>)
 	END_MSG_MAP()
 
 	// Handler prototypes (uncomment arguments if needed):

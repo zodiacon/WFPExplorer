@@ -2,6 +2,8 @@
 #include <IconHelper.h>
 #include "FilterConditionsPage.h"
 #include "StringHelper.h"
+#include "WFPHelper.h"
+#include <DpiHelper.h>
 #include <WFPEngine.h>
 
 CFilterConditionsPage::CFilterConditionsPage(WFPEngine& engine, FWPM_FILTER* filter) : m_Engine(engine), m_Filter(filter) {
@@ -28,7 +30,7 @@ int CFilterConditionsPage::GetRowImage(HWND, int row, int) const {
 }
 
 LRESULT CFilterConditionsPage::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
-    InitDynamicLayout(false);
+    InitDynamicLayoutDpi(false);
     m_List.Attach(GetDlgItem(IDC_LIST));
     m_List.SetExtendedListViewStyle(LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT);
 
@@ -57,20 +59,39 @@ LRESULT CFilterConditionsPage::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
     }
     m_List.SetItemCount(m_Filter->numFilterConditions);
 
-    CImageList images;
-    images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 2, 2);
-    images.AddIcon(IconHelper::LoadCached(IDI_FIELD, 16));
-    m_List.SetImageList(images, LVSIL_SMALL);
+    SetListIcons();
 
+    // the value in a monospaced font, a bit larger than the dialog's (which is for the page's DPI)
     CWindow edit(GetDlgItem(IDC_VALUE));
     CFontHandle hfont(edit.GetFont());
     LOGFONT lf;
     hfont.GetLogFont(lf);
     wcscpy_s(lf.lfFaceName, L"Consolas");
     lf.lfHeight = lf.lfHeight * 120 / 100;
-    CFont font;
-    font.CreateFontIndirect(&lf);
-    edit.SetFont(font.Detach());
+    m_ValueFont.CreateFontIndirect(&lf);
+    m_Dpi = DpiHelper::GetDpi(m_hWnd);
+    edit.SetFont(m_ValueFont);
 
+    return 0;
+}
+
+void CFilterConditionsPage::SetListIcons() {
+    static UINT const icons[] = { IDI_FIELD };
+    WFPHelper::SetListViewIcons(m_List, icons);
+}
+
+//
+// the sheet moved to a monitor with another DPI: the icons and the value's font in the sizes for it
+//
+LRESULT CFilterConditionsPage::OnDpiChangedAfterParent(UINT, WPARAM, LPARAM, BOOL& bHandled) {
+    SetListIcons();
+    UINT dpi = DpiHelper::GetDpi(m_hWnd);
+    if (dpi != m_Dpi && m_ValueFont) {
+        CFont font(DpiHelper::ScaleFont(m_ValueFont, dpi, m_Dpi));
+        GetDlgItem(IDC_VALUE).SetFont(font);
+        m_ValueFont.Attach(font.Detach());	// deletes the old one, which the edit no longer uses
+        m_Dpi = dpi;
+    }
+    bHandled = FALSE;
     return 0;
 }

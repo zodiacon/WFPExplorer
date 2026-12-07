@@ -1,20 +1,22 @@
 #include "pch.h"
 #include "PropertiesListDlg.h"
 #include <ClipboardHelper.h>
+#include <ListViewhelper.h>
 
 CPropertiesListDlg::CPropertiesListDlg(CString title, UINT icon, Properties properties) :
 	m_Title(std::move(title)), m_Icon(icon), m_Properties(std::move(properties)) {
 }
 
 LRESULT CPropertiesListDlg::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
-	InitDynamicLayout(false);
+	InitDynamicLayoutDpi(false);
 	SetWindowText(m_Title);
 	SetDialogIcon(m_Icon);
 
 	m_List.Attach(GetDlgItem(IDC_LIST));
 	m_List.SetExtendedListViewStyle(LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP | LVS_EX_LABELTIP);
-	m_List.InsertColumn(0, L"Property", LVCFMT_LEFT, 150);
-	m_List.InsertColumn(1, L"Value", LVCFMT_LEFT, 300);
+	m_List.InsertColumn(0, L"Property", LVCFMT_LEFT, DpiHelper::Scale(150, m_List));
+	m_List.InsertColumn(1, L"Value", LVCFMT_LEFT, DpiHelper::Scale(300, m_List));
+	ListViewHelper::EnableColumnDpiScaling(m_List);
 	for (int i = 0; i < (int)m_Properties.size(); i++) {
 		m_List.InsertItem(i, m_Properties[i].first);
 		m_List.SetItemText(i, 1, m_Properties[i].second);

@@ -36,6 +36,11 @@ void CFiltersListPage::DoSort(SortInfo const* si) {
 	std::ranges::sort(m_Filters, sort);
 }
 
+void CFiltersListPage::SetListIcons() {
+	static UINT const icons[] = { IDI_FILTER, IDI_FILTER_PERMIT, IDI_FILTER_BLOCK, IDI_FILTER_REFRESH, IDI_CALLOUT };
+	WFPHelper::SetListViewIcons(m_List, icons);
+}
+
 int CFiltersListPage::GetRowImage(HWND, int row, int) const {
 	switch (m_Filters[row].Data->action.type) {
 		case FWP_ACTION_BLOCK: return 2;
@@ -59,18 +64,13 @@ void CFiltersListPage::CreateFilterList() {
 }
 
 LRESULT CFiltersListPage::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
-	InitDynamicLayout(false);
+	InitDynamicLayoutDpi(false);
 	m_List.Attach(GetDlgItem(IDC_LIST));
 	m_List.SetExtendedListViewStyle(LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT);
 
 	CreateFilterList();
 
-	CImageList images;
-	images.Create(16, 16, ILC_COLOR32 | ILC_MASK, 6, 4);
-	UINT icons[] = { IDI_FILTER, IDI_FILTER_PERMIT, IDI_FILTER_BLOCK, IDI_FILTER_REFRESH, IDI_CALLOUT };
-	for (auto icon : icons)
-		images.AddIcon(IconHelper::LoadCached(icon, 16));
-	m_List.SetImageList(images, LVSIL_SMALL);
+	SetListIcons();
 
 	auto cm = GetColumnManager(m_List);
 	cm->AddColumn(L"", 0, 0);

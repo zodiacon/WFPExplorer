@@ -2,6 +2,7 @@
 
 #include <DialogHelper.h>
 #include "resource.h"
+#include "DynamicLayoutDpi.h"
 
 //
 // a list of name/value pairs in a resizable dialog, with a button that copies them as text
@@ -10,6 +11,7 @@
 class CPropertiesListDlg :
 	public CDialogImpl<CPropertiesListDlg>,
 	public CDynamicDialogLayout<CPropertiesListDlg>,
+	public CDynamicLayoutDpi<CPropertiesListDlg>,
 	public CDialogHelper<CPropertiesListDlg> {
 public:
 	enum { IDD = IDD_PROPERTIESLIST };
@@ -22,6 +24,8 @@ public:
 		COMMAND_ID_HANDLER(IDOK, OnClose)
 		COMMAND_ID_HANDLER(IDCANCEL, OnClose)
 		COMMAND_ID_HANDLER(IDC_COPY, OnCopy)
+		CHAIN_MSG_MAP(CDialogHelper<CPropertiesListDlg>)
+		CHAIN_MSG_MAP(CDynamicLayoutDpi<CPropertiesListDlg>)
 		CHAIN_MSG_MAP(CDynamicDialogLayout<CPropertiesListDlg>)
 	END_MSG_MAP()
 
