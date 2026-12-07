@@ -81,6 +81,9 @@
     <ClCompile Include="ProcessHelper.cpp">
       <Filter>Helpers</Filter>
     </ClCompile>
+    <ClCompile Include="CalloutDrivers.cpp">
+      <Filter>Helpers</Filter>
+    </ClCompile>
     <ClCompile Include="StringHelper.cpp">
       <Filter>Helpers</Filter>
     </ClCompile>
@@ -174,6 +177,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ProcessHelper.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="CalloutDrivers.h">
       <Filter>Helpers</Filter>
     </ClInclude>
     <ClInclude Include="StringHelper.h">

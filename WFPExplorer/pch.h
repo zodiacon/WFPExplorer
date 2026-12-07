@@ -22,6 +22,9 @@ extern CAppModule _Module;
 #include <atlsplit.h>
 #include <atltypes.h>
 #include <fwpmu.h>
+#include <evntrace.h>
+#include <evntcons.h>
+#include <tdh.h>
 #include <memory>
 #include <string>
 #include <unordered_map>

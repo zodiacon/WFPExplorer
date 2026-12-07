@@ -3,6 +3,7 @@
 #include "GenericListViewBase.h"
 #include <WFPEngine.h>
 #include <WFPEnumerators.h>
+#include "CalloutDrivers.h"
 
 class WFPEngine;
 
@@ -46,11 +47,12 @@ private:
 	void UpdateUI() const;
 
 	enum class ColumnType {
-		Key, Name, Desc, Flags, Fields, Provider, Id, Layer, ProviderData,
+		Key, Name, Desc, Flags, Fields, Provider, Id, Layer, ProviderData, Driver, DriverFile, DriverCompany,
 	};
 
 	struct CalloutInfo {
 		FWPM_CALLOUT* Data;
+		CalloutDriver const* Driver{ nullptr };	// the driver that registered it, if netio reports it
 		mutable CString Provider;
 		mutable CString Layer;
 		mutable CString Name, Desc;

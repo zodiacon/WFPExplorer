@@ -89,6 +89,8 @@
 #define IDC_REGISTERED                  1025
 #define IDC_COFI                        1026
 #define IDC_PROVIDERDATA                1027
+#define IDC_DRIVER                      1039
+#define IDC_DRIVER_FILE                 1040
 #define IDC_SYSLINK1                    1028
 #define IDC_LINK                        1028
 #define IDC_AUTOMATIC                   1030
@@ -137,7 +139,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        253
 #define _APS_NEXT_COMMAND_VALUE         32809
-#define _APS_NEXT_CONTROL_VALUE         1039
+#define _APS_NEXT_CONTROL_VALUE         1041
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

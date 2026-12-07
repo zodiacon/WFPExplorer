@@ -390,6 +390,7 @@
     <ClCompile Include="ProviderDlg.cpp" />
     <ClCompile Include="ProvidersView.cpp" />
     <ClCompile Include="SessionsView.cpp" />
+    <ClCompile Include="CalloutDrivers.cpp" />
     <ClCompile Include="StringHelper.cpp" />
     <ClCompile Include="SubLayerDlg.cpp" />
     <ClCompile Include="SublayersView.cpp" />
@@ -425,6 +426,7 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="SessionsView.h" />
+    <ClInclude Include="CalloutDrivers.h" />
     <ClInclude Include="StringHelper.h" />
     <ClInclude Include="SubLayerDlg.h" />
     <ClInclude Include="SublayersView.h" />

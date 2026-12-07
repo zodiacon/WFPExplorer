@@ -37,6 +37,9 @@ LRESULT CCalloutsView::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 	cm->AddColumn(L"Flags", 0, 120, ColumnType::Flags);
 	cm->AddColumn(L"Provider", 0, 250, ColumnType::Provider);
 	cm->AddColumn(L"Applicable Layer", 0, 250, ColumnType::Layer);
+	cm->AddColumn(L"Driver", 0, 110, ColumnType::Driver);
+	cm->AddColumn(L"Driver File", 0, 280, ColumnType::DriverFile);
+	cm->AddColumn(L"Driver Company", 0, 160, ColumnType::DriverCompany);
 	cm->AddColumn(L"Provider Data", LVCFMT_RIGHT, 90, ColumnType::ProviderData);
 	cm->AddColumn(L"Description", 0, 300, ColumnType::Desc);
 
@@ -62,6 +65,10 @@ void CCalloutsView::Refresh() {
 	else {
 		m_Callouts = cenum.Next<CalloutInfo>(2048);
 	}
+	auto drivers = CalloutDrivers::Query();
+	for (auto& info : m_Callouts)
+		if (auto it = drivers.find(info.Data->calloutId); it != drivers.end())
+			info.Driver = it->second;
 	Sort(m_List);
 	m_List.SetItemCountEx((int)m_Callouts.size(), LVSICF_NOSCROLL);
 	Frame()->SetStatusText(5, std::format(L"{} Callouts", m_Callouts.size()).c_str());
@@ -86,6 +93,9 @@ CString CCalloutsView::GetColumnText(HWND, int row, int col) {
 				(PCWSTR)StringHelper::WFPCalloutFlagsToString(info.Data->flags)).c_str();
 
 		case ColumnType::Id: return std::to_wstring(info.Data->calloutId).c_str();
+		case ColumnType::Driver: return info.Driver ? info.Driver->ServiceName : CString();
+		case ColumnType::DriverFile: return info.Driver ? info.Driver->ImagePath : CString();
+		case ColumnType::DriverCompany: return info.Driver ? info.Driver->Company : CString();
 	}
 	return CString();
 }
@@ -94,16 +104,23 @@ void CCalloutsView::DoSort(SortInfo const* si) {
 	auto col = GetColumnManager(m_List)->GetColumnTag<ColumnType>(si->SortColumn);
 	auto asc = si->SortAscending;
 
+	auto DriverText = [](CalloutInfo const& info, CString CalloutDriver::* field) {
+		return info.Driver ? info.Driver->*field : CString();
+	};
 	auto compare = [&](auto& c1, auto& c2) {
 		auto d1 = c1.Data, d2 = c2.Data;
 		switch (col) {
 			case ColumnType::Key: return SortHelper::Sort(StringHelper::GuidToString(d1->calloutKey), StringHelper::GuidToString(d2->calloutKey), asc);
 			case ColumnType::Layer: return SortHelper::Sort(GetCalloutLayer(c1), GetCalloutLayer(c2), asc);
 			case ColumnType::Name: return SortHelper::Sort(GetCalloutName(c1), GetCalloutName(c2), asc);
-			case ColumnType::Desc: return SortHelper::Sort(GetCalloutDesc(c2), GetCalloutDesc(c2), asc);
+			case ColumnType::Desc: return SortHelper::Sort(GetCalloutDesc(c1), GetCalloutDesc(c2), asc);
 			case ColumnType::Flags: return SortHelper::Sort(d1->flags, d2->flags, asc);
 			case ColumnType::Provider: return SortHelper::Sort(GetCalloutProvider(c1), GetCalloutProvider(c2), asc);
 			case ColumnType::Id: return SortHelper::Sort(d1->calloutId, d2->calloutId, asc);
+			case ColumnType::ProviderData: return SortHelper::Sort(d1->providerData.size, d2->providerData.size, asc);
+			case ColumnType::Driver: return SortHelper::Sort(DriverText(c1, &CalloutDriver::ServiceName), DriverText(c2, &CalloutDriver::ServiceName), asc);
+			case ColumnType::DriverFile: return SortHelper::Sort(DriverText(c1, &CalloutDriver::ImagePath), DriverText(c2, &CalloutDriver::ImagePath), asc);
+			case ColumnType::DriverCompany: return SortHelper::Sort(DriverText(c1, &CalloutDriver::Company), DriverText(c2, &CalloutDriver::Company), asc);
 		}
 		return false;
 	};

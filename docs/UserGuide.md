@@ -128,6 +128,8 @@ All the layers, with their key, ID, flags, number of fields and default sublayer
 
 All the callouts, with their provider and the layer they apply to. Right-click a callout to open its callout map, or to show it in its layer's map.
 
+The **Driver**, **Driver File** and **Driver Company** columns show the kernel driver that registered the callout. The callout's properties show the same, with the driver's description and version. Windows doesn't report this through the WFP API. WFP Explorer gets it from an ETW trace of netio.sys when it refreshes the list. It's shown for callouts that a driver registered. It's not available for Windows' built-in callouts or for callouts registered without a device object, such as the Windows Firewall callouts.
+
 ![Callouts view](images/callouts.png)
 
 ### Providers

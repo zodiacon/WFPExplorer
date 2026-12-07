@@ -4,6 +4,7 @@
 #include "StringHelper.h"
 #include <WFPEngine.h>
 #include "WFPHelper.h"
+#include "CalloutDrivers.h"
 
 CCalloutDlg::CCalloutDlg(WFPEngine& engine, FWPM_CALLOUT* callout) : m_Engine(engine), m_Callout(callout) {
 }
@@ -33,7 +34,29 @@ LRESULT CCalloutDlg::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
     if (m_Callout->flags & FWPM_CALLOUT_FLAG_USES_PROVIDER_CONTEXT)
         CheckDlgButton(IDC_PROVIDER_CONTEXT, BST_CHECKED);
 
-    auto layer = m_Engine.GetLayerByKey(m_Callout->applicableLayer);
+    // the driver that registered it, as netio reports it
+    if (m_Callout->flags & FWPM_CALLOUT_FLAG_REGISTERED) {
+        auto drivers = CalloutDrivers::Query();
+        if (auto it = drivers.find(m_Callout->calloutId); it != drivers.end()) {
+            auto driver = it->second;
+            CString text = driver->Name;
+            if (!driver->Description.IsEmpty())
+                text += L": " + driver->Description;
+            if (!driver->Company.IsEmpty())
+                text += L" (" + driver->Company + L")";
+            SetDlgItemText(IDC_DRIVER, text);
+            text = driver->ImagePath;
+            if (!driver->Version.IsEmpty())
+                text += L" (version " + driver->Version + L")";
+            SetDlgItemText(IDC_DRIVER_FILE, text);
+        }
+        else {
+            SetDlgItemText(IDC_DRIVER, L"(not reported)");
+        }
+    }
+    else {
+        SetDlgItemText(IDC_DRIVER, L"(not registered)");
+    }
 
     if (m_Callout->providerData.size) {
         SetDlgItemText(IDC_DATASIZE, std::format(L"Provider data size: {} bytes", m_Callout->providerData.size).c_str());
