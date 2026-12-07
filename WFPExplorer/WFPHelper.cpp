@@ -190,28 +190,29 @@ int WFPHelper::ShowCalloutProperties(WFPEngine& engine, FWPM_CALLOUT* callout) {
 	return (int)dlg.DoModal();
 }
 
-bool WFPHelper::Sort(FWP_VALUE const& v1, FWP_VALUE const& v2, bool asc) {
-	if (v1.type != v2.type) {
-		if (v1.type == FWP_EMPTY)
-			return asc;
-		if (v2.type == FWP_EMPTY)
-			return !asc;
+namespace {
+	//
+	// a sort key for a weight-like value: empty first, then numbers (signed or unsigned, any width) by value, then
+	// anything else by type. Every value gets a key, so the order is consistent: std::sort's behavior is undefined
+	// (it can crash) if the comparison isn't a strict weak ordering. 64-bit values are pointers, and may be null.
+	//
+	std::tuple<int, INT64, UINT64> SortKey(FWP_VALUE const& v) {
+		switch (v.type) {
+			case FWP_EMPTY: return { 0, 0, 0 };
+			case FWP_INT8: return { 1, v.int8, 0 };
+			case FWP_INT16: return { 1, v.int16, 0 };
+			case FWP_INT32: return { 1, v.int32, 0 };
+			case FWP_INT64: return { 1, v.int64 ? *v.int64 : 0, 0 };
+			case FWP_UINT8: return { 2, 0, v.uint8 };
+			case FWP_UINT16: return { 2, 0, v.uint16 };
+			case FWP_UINT32: return { 2, 0, v.uint32 };
+			case FWP_UINT64: return { 2, 0, v.uint64 ? *v.uint64 : 0 };
+		}
+		return { 3, v.type, 0 };
 	}
+}
 
-	//
-	// cover some common cases...
-	//
-	switch (v1.type + (v2.type << 8)) {
-		case FWP_UINT8 + (FWP_UINT8 << 8) : return SortHelper::Sort(v1.uint8, v2.uint8, asc);
-			case FWP_UINT8 + (FWP_UINT64 << 8) : return SortHelper::Sort<UINT64>(v1.uint8, *v2.uint64, asc);
-				case FWP_UINT64 + (FWP_UINT8 << 8) : return SortHelper::Sort<UINT64>(*v1.uint64, v2.uint8, asc);
-					case FWP_UINT16 + (FWP_UINT16 << 8) : return SortHelper::Sort(v1.uint16, v2.uint16, asc);
-						case FWP_UINT32 + (FWP_UINT32 << 8) : return SortHelper::Sort(v1.uint32, v2.uint32, asc);
-							case FWP_UINT64 + (FWP_UINT64 << 8) : return SortHelper::Sort(*v1.uint64, *v2.uint64, asc);
-								case FWP_INT8 + (FWP_INT64 << 8) : return SortHelper::Sort(v1.int8, *v2.int64, asc);
-									case FWP_INT16 + (FWP_INT16 << 8) : return SortHelper::Sort(v1.int16, v2.int16, asc);
-										case FWP_INT32 + (FWP_INT32 << 8) : return SortHelper::Sort(v1.int32, v2.int32, asc);
-											case FWP_INT64 + (FWP_INT64 << 8) : return SortHelper::Sort(*v1.int64, *v2.int64, asc);
-	}
-	return false;
+bool WFPHelper::Sort(FWP_VALUE const& v1, FWP_VALUE const& v2, bool asc) {
+	auto k1 = SortKey(v1), k2 = SortKey(v2);
+	return asc ? k1 < k2 : k2 < k1;
 }

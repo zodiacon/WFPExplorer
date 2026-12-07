@@ -40,5 +40,6 @@ private:
 	WFPEngine& m_Engine;
 	FWPM_FILTER* m_Filter;
 	std::vector<FWPM_FILTER_CONDITION> m_Conditions;
+	std::vector<bool> m_IsAddress;
 	CListViewCtrl m_List;
 };

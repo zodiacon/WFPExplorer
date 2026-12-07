@@ -216,7 +216,7 @@ void CFiltersView::DoSort(SortInfo const* si) {
 			case ColumnType::Flags: return SortHelper::Sort(f1->flags, f2->flags, asc);
 			case ColumnType::ProviderName: return SortHelper::Sort(GetProviderName(filter1), GetProviderName(filter2), asc);
 			case ColumnType::Weight: return WFPHelper::Sort(f1->weight, f2->weight, asc);
-			case ColumnType::EffectiveWeight: return SortHelper::Sort(*f1->effectiveWeight.uint64, *f2->effectiveWeight.uint64, asc);
+			case ColumnType::EffectiveWeight: return WFPHelper::Sort(f1->effectiveWeight, f2->effectiveWeight, asc);
 			case ColumnType::Layer: return SortHelper::Sort(GetLayerName(filter1), GetLayerName(filter2), asc);
 			case ColumnType::SubLayer: return SortHelper::Sort(GetSublayerName(filter1), GetSublayerName(filter2), asc);
 			case ColumnType::ConditionCount: return SortHelper::Sort(f1->numFilterConditions, f2->numFilterConditions, asc);

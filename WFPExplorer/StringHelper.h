@@ -7,7 +7,9 @@ struct StringHelper abstract final {
 	// the name of the MPSSVC App Isolation provider) is replaced by the object's description
 	static CString DisplayName(FWPM_DISPLAY_DATA0 const& data);
 	static CString WFPValueToString(FWP_VALUE const& value, bool hex = false, bool full = false);
-	static CString WFPConditionValueToString(FWP_CONDITION_VALUE const& value, bool hex = false, bool full = false);
+	// address: the condition's field is an IP address (FWPM_FIELD_IP_ADDRESS), so UINT32 and BYTE[16] values are shown as IPv4 and IPv6 addresses
+	static CString WFPConditionValueToString(FWP_CONDITION_VALUE const& value, bool hex = false, bool full = false, bool address = false);
+	static CString WFPAddressValueToString(FWP_VALUE const& value, bool hex = false, bool full = false);
 	static CString WFPFilterFlagsToString(UINT32 flags);
 	static CString WFPLayerFlagsToString(UINT32 flags);
 	static CString WFPSessionFlagsToString(UINT32 flags);

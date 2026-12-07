@@ -3,6 +3,7 @@
 #include "FiltersListPage.h"
 #include <WFPEngine.h>
 #include "StringHelper.h"
+#include "WFPHelper.h"
 #include <SortHelper.h>
 
 CFiltersListPage::CFiltersListPage(WFPEngine& engine, FWPM_LAYER* layer) : m_Engine(engine), m_Layer(layer) {
@@ -14,7 +15,7 @@ CString CFiltersListPage::GetColumnText(HWND, int row, int col) const {
 		case 0: return std::to_wstring(f.Index).c_str();
 		case 1: return f.Data->displayData.name;
 		case 2: return std::to_wstring(f.Data->numFilterConditions).c_str();
-		case 3: return std::format(L"0x{:X}", *f.Data->effectiveWeight.uint64).c_str();
+		case 3: return StringHelper::WFPValueToString(f.Data->effectiveWeight, true);
 		case 4: return StringHelper::WFPFilterActionTypeToString(f.Data->action.type);
 	}
 	return CString();
@@ -26,7 +27,7 @@ void CFiltersListPage::DoSort(SortInfo const* si) {
 			case 0: return SortHelper::Sort(f1.Index, f2.Index, si->SortAscending);
 			case 1: return SortHelper::Sort(f1.Data->displayData.name, f2.Data->displayData.name, si->SortAscending);
 			case 2: return SortHelper::Sort(f1.Data->numFilterConditions, f2.Data->numFilterConditions, si->SortAscending);
-			case 3: return SortHelper::Sort(*f1.Data->effectiveWeight.uint64, *f2.Data->effectiveWeight.uint64, si->SortAscending);
+			case 3: return WFPHelper::Sort(f1.Data->effectiveWeight, f2.Data->effectiveWeight, si->SortAscending);
 			case 4: return SortHelper::Sort(StringHelper::WFPFilterActionTypeToString(f1.Data->action.type), StringHelper::WFPFilterActionTypeToString(f2.Data->action.type), si->SortAscending);
 		}
 		return false;

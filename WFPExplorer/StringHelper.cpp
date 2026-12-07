@@ -80,30 +80,37 @@ CString StringHelper::WFPValueToString(FWP_VALUE const& value, bool hex, bool fu
 	return str;
 }
 
-CString StringHelper::WFPConditionValueToString(FWP_CONDITION_VALUE const& value, bool hex, bool full) {
-	CString str;
+CString StringHelper::WFPAddressValueToString(FWP_VALUE const& value, bool hex, bool full) {
+	switch (value.type) {
+		// IPv4 addresses are in host order
+		case FWP_UINT32: return FormatIpv4Address(value.uint32);
+		case FWP_BYTE_ARRAY16_TYPE: return FormatIpv6Address(value.byteArray16->byteArray16);
+	}
+	return WFPValueToString(value, hex, full);
+}
+
+CString StringHelper::WFPConditionValueToString(FWP_CONDITION_VALUE const& value, bool hex, bool full, bool address) {
 	switch (value.type) {
 		case FWP_RANGE_TYPE:
+			if (address)
+				return WFPAddressValueToString(value.rangeValue->valueLow, hex, full) + L" - " + WFPAddressValueToString(value.rangeValue->valueHigh, hex, full);
 			return WFPValueToString(value.rangeValue->valueLow, hex, full) + L"\r\n to \r\n" + WFPValueToString(value.rangeValue->valueHigh, hex, full);
 
 		case FWP_V4_ADDR_MASK:
 		{
-			WCHAR buf[128];
-			str = CString(L"IP: ") + ::RtlIpv4AddressToString((in_addr const*)&value.v4AddrMask->addr, buf) +
-				L"Mask: " + ::RtlIpv4AddressToString((in_addr const*)&value.v4AddrMask->mask, buf);
-			break;
+			// address and mask are in host order
+			auto mask = value.v4AddrMask->mask;
+			auto prefix = std::popcount(mask);
+			if (mask == (prefix == 0 ? 0 : ~0U << (32 - prefix)))
+				return FormatIpv4Address(value.v4AddrMask->addr) + std::format(L"/{}", prefix).c_str();
+			return FormatIpv4Address(value.v4AddrMask->addr) + L" mask " + FormatIpv4Address(mask);
 		}
 
 		case FWP_V6_ADDR_MASK:
-			WCHAR buf[256];
-			str = CString(L"IP: ") + ::RtlIpv6AddressToString((in6_addr const*)&value.v6AddrMask->addr, buf) +
-				L"Prefix: " + std::format(L"{}", value.v6AddrMask->prefixLength).c_str();
-			break;
-
-		default:
-			return WFPValueToString(*(FWP_VALUE*)&value, hex, full);
+			return FormatIpv6Address(value.v6AddrMask->addr) + std::format(L"/{}", value.v6AddrMask->prefixLength).c_str();
 	}
-	return L"";
+	auto& v = *(FWP_VALUE const*)&value;
+	return address ? WFPAddressValueToString(v, hex, full) : WFPValueToString(v, hex, full);
 }
 
 CString StringHelper::WFPFilterFlagsToString(UINT32 flags) {
@@ -118,7 +125,7 @@ CString StringHelper::WFPFilterFlagsToString(UINT32 flags) {
 		{ FWPM_FILTER_FLAG_PERSISTENT,							L"Persistent" },
 		{ FWPM_FILTER_FLAG_BOOTTIME,							L"Boot Time" },
 		{ FWPM_FILTER_FLAG_HAS_PROVIDER_CONTEXT,				L"Provider Context" },
-		{ FWPM_FILTER_FLAG_CLEAR_ACTION_RIGHT,					L"Clear Acyion Right" },
+		{ FWPM_FILTER_FLAG_CLEAR_ACTION_RIGHT,					L"Clear Action Right" },
 		{ FWPM_FILTER_FLAG_PERMIT_IF_CALLOUT_UNREGISTERED,		L"Permit if Callout Unregistered" },
 		{ FWPM_FILTER_FLAG_DISABLED,							L"Disabled" },
 		{ FWPM_FILTER_FLAG_INDEXED,								L"Indexed" },
