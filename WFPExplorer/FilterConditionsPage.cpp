@@ -15,14 +15,14 @@ CString CFilterConditionsPage::GetColumnText(HWND, int row, int col) const {
         case 0: return StringHelper::WFPConditionFieldKeyToString(cond.fieldKey);
         case 1: return StringHelper::WFPConditionMatchToString(cond.matchType);
         case 2: return StringHelper::WFPDataTypeToString(cond.conditionValue.type);
-        case 3: return StringHelper::WFPConditionValueToString(cond.conditionValue, true, true, m_IsAddress[row]);
+        case 3: return StringHelper::WFPConditionValueToString(cond.conditionValue, true, true, m_ValueKinds[row]);
     }
     return CString();
 }
 
 void CFilterConditionsPage::OnStateChanged(HWND, int from, int to, UINT oldState, UINT newState) {
     if (newState & LVIS_SELECTED)
-        SetDlgItemText(IDC_VALUE, StringHelper::WFPConditionValueToString(m_Conditions[from].conditionValue, true, true, m_IsAddress[from]));
+        SetDlgItemText(IDC_VALUE, StringHelper::WFPConditionValueToString(m_Conditions[from].conditionValue, true, true, m_ValueKinds[from]));
 }
 
 int CFilterConditionsPage::GetRowImage(HWND, int row, int) const {
@@ -44,18 +44,19 @@ LRESULT CFilterConditionsPage::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
     m_Conditions.resize(m_Filter->numFilterConditions);
     memcpy(m_Conditions.data(), m_Filter->filterCondition, sizeof(FWPM_FILTER_CONDITION) * m_Filter->numFilterConditions);
 
-    // the layer's fields tell which conditions are IP addresses
-    m_IsAddress.assign(m_Conditions.size(), false);
-    if (auto layer = m_Engine.GetLayerByKey(m_Filter->layerKey); layer) {
-        for (size_t i = 0; i < m_Conditions.size(); i++) {
-            for (UINT32 f = 0; f < layer->numFields; f++) {
-                auto& field = layer->field[f];
-                if (field.fieldKey && *field.fieldKey == m_Conditions[i].fieldKey) {
-                    m_IsAddress[i] = field.type == FWPM_FIELD_IP_ADDRESS;
-                    break;
-                }
+    // how each value is shown: the layer's fields tell which conditions are IP addresses, the field keys which are GUIDs
+    auto layer = m_Engine.GetLayerByKey(m_Filter->layerKey);
+    m_ValueKinds.resize(m_Conditions.size());
+    for (size_t i = 0; i < m_Conditions.size(); i++) {
+        auto type = FWPM_FIELD_RAW_DATA;
+        for (UINT32 f = 0; layer && f < layer->numFields; f++) {
+            auto& field = layer->field[f];
+            if (field.fieldKey && *field.fieldKey == m_Conditions[i].fieldKey) {
+                type = field.type;
+                break;
             }
         }
+        m_ValueKinds[i] = StringHelper::GetConditionValueKind(m_Conditions[i].fieldKey, type);
     }
     m_List.SetItemCount(m_Filter->numFilterConditions);
 

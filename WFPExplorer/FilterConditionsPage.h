@@ -3,6 +3,7 @@
 #include <DialogHelper.h>
 #include "resource.h"
 #include "DynamicLayoutDpi.h"
+#include "StringHelper.h"
 #include <VirtualListView.h>
 
 class WFPEngine;
@@ -46,7 +47,7 @@ private:
 	WFPEngine& m_Engine;
 	FWPM_FILTER* m_Filter;
 	std::vector<FWPM_FILTER_CONDITION> m_Conditions;
-	std::vector<bool> m_IsAddress;
+	std::vector<StringHelper::ConditionValueKind> m_ValueKinds;
 	CFont m_ValueFont;
 	UINT m_Dpi{ USER_DEFAULT_SCREEN_DPI };	// the DPI m_ValueFont is for
 	CListViewCtrl m_List;

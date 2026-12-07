@@ -16,7 +16,11 @@ LRESULT CFilterGeneralPage::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
     SetDlgItemText(IDC_DESC, StringHelper::ParseMUIString(m_Filter->displayData.description));
     SetDlgItemText(IDC_LAYER, WFPHelper::GetLayerName(m_Engine, m_Filter->layerKey));
     SetDlgItemText(IDC_SUBLAYER, WFPHelper::GetSublayerName(m_Engine, m_Filter->subLayerKey));
-    SetDlgItemText(IDC_ACTIONTYPE, StringHelper::WFPFilterActionTypeToString(m_Filter->action.type));
+    // with whether a lower priority sublayer can override it
+    CString action(StringHelper::WFPFilterActionTypeToString(m_Filter->action.type));
+    if (auto right = StringHelper::WFPFilterActionRight(*m_Filter); right != StringHelper::ActionRight::None)
+        action += CString(L" (") + StringHelper::WFPActionRightToString(right) + L")";
+    SetDlgItemText(IDC_ACTIONTYPE, action);
     if (m_Filter->action.type & FWP_ACTION_FLAG_CALLOUT) {
         SetDlgItemText(IDC_CALLOUT_OR_FILTER, WFPHelper::GetCalloutName(m_Engine, m_Filter->action.calloutKey));
         AddIconToButton(IDC_CALLOUT_PROP, IDI_CALLOUT);

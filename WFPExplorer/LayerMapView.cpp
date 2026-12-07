@@ -250,8 +250,8 @@ NodeStyle CLayerMapView::ProviderStyle(GUID const* provider) {
 
 NodeStyle CLayerMapView::StyleOf(FWPM_FILTER const* filter) {
 	auto style = m_ColorByProvider ? ProviderStyle(filter->providerKey) : ActionStyle(filter);
-	if (filter->flags & FWPM_FILTER_FLAG_CLEAR_ACTION_RIGHT) {
-		// hard permit/block: lower weight sublayers can't override it
+	if (StringHelper::WFPFilterActionRight(*filter) == StringHelper::ActionRight::Hard) {
+		// hard permit/block: lower priority sublayers can't override it
 		style.BorderColor = RGB(255, 255, 255);
 		style.BorderWidth = 3.0f;
 	}
@@ -404,10 +404,15 @@ CLayerMapView::Columns CLayerMapView::AddColumns(NodeGraphModel* model, NodeId p
 		for (size_t j = 0; j < shown; j++, y += FilterStep) {
 			auto f = group[j];
 			auto name = NameOrKey(f->displayData.name, f->filterKey);
-			bool hard = f->flags & FWPM_FILTER_FLAG_CLEAR_ACTION_RIGHT;
-			auto node = AddNode(model, Truncate(name) + L"\n" + ActionName(f->action.type) + (hard ? L" (hard)" : L""), x, y, StyleOf(f),
+			// hard or soft: whether a lower priority sublayer can override it
+			CString right;
+			switch (StringHelper::WFPFilterActionRight(*f)) {
+				case StringHelper::ActionRight::Hard: right = L" (hard)"; break;
+				case StringHelper::ActionRight::Soft: right = L" (soft)"; break;
+			}
+			auto node = AddNode(model, Truncate(name) + L"\n" + ActionName(f->action.type) + right, x, y, StyleOf(f),
 				std::format(L"{}\nAction: {}{}\nEffective weight: 0x{:016X}\nProvider: {}\nFilter ID: {}, {} conditions",
-					(PCWSTR)name, ActionName(f->action.type), hard ? L" (hard)" : L"", EffectiveWeight(f),
+					(PCWSTR)name, ActionName(f->action.type), (PCWSTR)right, EffectiveWeight(f),
 					(PCWSTR)GetProviderName(f->providerKey), f->filterId, f->numFilterConditions),
 				{ NodeType::Filter, f, f->filterKey });
 			AddEdge(model, prev, node);

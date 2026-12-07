@@ -17,6 +17,7 @@ CString CFiltersListPage::GetColumnText(HWND, int row, int col) const {
 		case 2: return std::to_wstring(f.Data->numFilterConditions).c_str();
 		case 3: return StringHelper::WFPValueToString(f.Data->effectiveWeight, true);
 		case 4: return StringHelper::WFPFilterActionTypeToString(f.Data->action.type);
+		case 5: return StringHelper::WFPActionRightToString(StringHelper::WFPFilterActionRight(*f.Data));
 	}
 	return CString();
 }
@@ -29,6 +30,7 @@ void CFiltersListPage::DoSort(SortInfo const* si) {
 			case 2: return SortHelper::Sort(f1.Data->numFilterConditions, f2.Data->numFilterConditions, si->SortAscending);
 			case 3: return WFPHelper::Sort(f1.Data->effectiveWeight, f2.Data->effectiveWeight, si->SortAscending);
 			case 4: return SortHelper::Sort(StringHelper::WFPFilterActionTypeToString(f1.Data->action.type), StringHelper::WFPFilterActionTypeToString(f2.Data->action.type), si->SortAscending);
+			case 5: return SortHelper::Sort(StringHelper::WFPFilterActionRight(*f1.Data), StringHelper::WFPFilterActionRight(*f2.Data), si->SortAscending);
 		}
 		return false;
 		};
@@ -79,6 +81,7 @@ LRESULT CFiltersListPage::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
 	cm->AddColumn(L"Conditions", LVCFMT_RIGHT, 60);
 	cm->AddColumn(L"Weight", LVCFMT_RIGHT, 130);
 	cm->AddColumn(L"Action", 0, 110);
+	cm->AddColumn(L"Hard/Soft", 0, 70);
 	cm->DeleteColumn(0);
 
 	int i = 1;

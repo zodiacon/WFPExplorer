@@ -7,8 +7,15 @@ struct StringHelper abstract final {
 	// the name of the MPSSVC App Isolation provider) is replaced by the object's description
 	static CString DisplayName(FWPM_DISPLAY_DATA0 const& data);
 	static CString WFPValueToString(FWP_VALUE const& value, bool hex = false, bool full = false);
-	// address: the condition's field is an IP address (FWPM_FIELD_IP_ADDRESS), so UINT32 and BYTE[16] values are shown as IPv4 and IPv6 addresses
-	static CString WFPConditionValueToString(FWP_CONDITION_VALUE const& value, bool hex = false, bool full = false, bool address = false);
+	// how a condition's value is shown, by its field
+	enum class ConditionValueKind {
+		Default,
+		Address,	// the field is an IP address (FWPM_FIELD_IP_ADDRESS): UINT32 and BYTE[16] values are IPv4 and IPv6 addresses
+		Guid,		// the field is a GUID, e.g. an RPC interface UUID: BYTE[16] values are GUIDs
+	};
+	static ConditionValueKind GetConditionValueKind(GUID const& fieldKey, FWPM_FIELD_TYPE fieldType);
+	static CString WFPConditionValueToString(FWP_CONDITION_VALUE const& value, bool hex = false, bool full = false,
+		ConditionValueKind kind = ConditionValueKind::Default);
 	static CString WFPAddressValueToString(FWP_VALUE const& value, bool hex = false, bool full = false);
 	static CString WFPFilterFlagsToString(UINT32 flags);
 	static CString WFPLayerFlagsToString(UINT32 flags);
@@ -20,6 +27,17 @@ struct StringHelper abstract final {
 	static PCWSTR NetEventTypeToString(FWPM_NET_EVENT_TYPE type);
 	static PCWSTR WFPProviderContextTypeToString(FWPM_PROVIDER_CONTEXT_TYPE type);
 	static PCWSTR WFPFilterActionTypeToString(FWP_ACTION_TYPE type);
+
+	// filter arbitration (https://learn.microsoft.com/windows/win32/fwp/filter-arbitration): whether a filter in a lower
+	// priority sublayer can override the filter's permit or block. A hard permit can only be overridden by a callout's veto
+	enum class ActionRight {
+		None,		// no permit or block (continue, inspection callout)
+		Soft,		// a permit without FWPM_FILTER_FLAG_CLEAR_ACTION_RIGHT
+		Hard,		// a block, or a permit (or callout) with FWPM_FILTER_FLAG_CLEAR_ACTION_RIGHT
+		Callout,	// a callout that returns permit or block: the callout decides, soft by default
+	};
+	static ActionRight WFPFilterActionRight(FWPM_FILTER const& filter);
+	static PCWSTR WFPActionRightToString(ActionRight right);
 	static PCWSTR WFPConditionMatchToString(FWP_MATCH_TYPE type);
 	static PCWSTR WFPDataTypeToString(FWP_DATA_TYPE type);
 	static CString WFPConditionFieldKeyToString(GUID const& key);

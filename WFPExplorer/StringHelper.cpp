@@ -89,7 +89,34 @@ CString StringHelper::WFPAddressValueToString(FWP_VALUE const& value, bool hex, 
 	return WFPValueToString(value, hex, full);
 }
 
-CString StringHelper::WFPConditionValueToString(FWP_CONDITION_VALUE const& value, bool hex, bool full, bool address) {
+StringHelper::ConditionValueKind StringHelper::GetConditionValueKind(GUID const& fieldKey, FWPM_FIELD_TYPE fieldType) {
+	if (fieldType == FWPM_FIELD_IP_ADDRESS)
+		return ConditionValueKind::Address;
+
+	static GUID const* const guidFields[] = {
+		&FWPM_CONDITION_RPC_IF_UUID,
+		&FWPM_CONDITION_PROCESS_WITH_RPC_IF_UUID,
+		&FWPM_CONDITION_DCOM_APP_ID,
+		&FWPM_CONDITION_IPSEC_POLICY_KEY,
+		&FWPM_CONDITION_VSWITCH_SOURCE_VM_ID,
+		&FWPM_CONDITION_VSWITCH_DESTINATION_VM_ID,
+	};
+	for (auto guid : guidFields)
+		if (*guid == fieldKey)
+			return ConditionValueKind::Guid;
+	return ConditionValueKind::Default;
+}
+
+CString StringHelper::WFPConditionValueToString(FWP_CONDITION_VALUE const& value, bool hex, bool full, ConditionValueKind kind) {
+	bool address = kind == ConditionValueKind::Address;
+	if (kind == ConditionValueKind::Guid && value.type == FWP_BYTE_ARRAY16_TYPE) {
+		// the GUID's bytes as they are in memory (Data1, Data2 and Data3 little endian)
+		GUID guid;
+		static_assert(sizeof(guid) == sizeof(value.byteArray16->byteArray16));
+		memcpy(&guid, value.byteArray16->byteArray16, sizeof(guid));
+		return GuidToString(guid);
+	}
+
 	switch (value.type) {
 		case FWP_RANGE_TYPE:
 			if (address)
@@ -111,6 +138,26 @@ CString StringHelper::WFPConditionValueToString(FWP_CONDITION_VALUE const& value
 	}
 	auto& v = *(FWP_VALUE const*)&value;
 	return address ? WFPAddressValueToString(v, hex, full) : WFPValueToString(v, hex, full);
+}
+
+StringHelper::ActionRight StringHelper::WFPFilterActionRight(FWPM_FILTER const& filter) {
+	bool clear = filter.flags & FWPM_FILTER_FLAG_CLEAR_ACTION_RIGHT;
+	switch (filter.action.type) {
+		case FWP_ACTION_BLOCK: return ActionRight::Hard;
+		case FWP_ACTION_PERMIT: return clear ? ActionRight::Hard : ActionRight::Soft;
+		case FWP_ACTION_CALLOUT_TERMINATING:
+		case FWP_ACTION_CALLOUT_UNKNOWN: return clear ? ActionRight::Hard : ActionRight::Callout;
+	}
+	return ActionRight::None;
+}
+
+PCWSTR StringHelper::WFPActionRightToString(ActionRight right) {
+	switch (right) {
+		case ActionRight::Soft: return L"Soft";
+		case ActionRight::Hard: return L"Hard";
+		case ActionRight::Callout: return L"By callout";
+	}
+	return L"";
 }
 
 CString StringHelper::WFPFilterFlagsToString(UINT32 flags) {
@@ -429,6 +476,14 @@ CString StringHelper::WFPConditionFieldKeyToString(GUID const& key) {
 		{ FWPM_CONDITION_INTERFACE_INDEX, L"Interface Index" },
 		{ FWPM_CONDITION_SOURCE_SUB_INTERFACE_INDEX, L"Source Subinterface Index" },
 		{ FWPM_CONDITION_ALE_SECURITY_ATTRIBUTE_FQBN_VALUE, L"ALE Security Attribute FQBN Value" },
+		{ FWPM_CONDITION_ALE_PACKAGE_FAMILY_NAME, L"ALE Package Family Name" },
+		{ FWPM_CONDITION_RPC_OPNUM, L"RPC OpNum" },
+		{ FWPM_CONDITION_VSWITCH_SOURCE_INTERFACE_ID, L"V-Switch Source Interface ID" },
+		{ FWPM_CONDITION_VSWITCH_SOURCE_INTERFACE_TYPE, L"V-Switch Source Interface Type" },
+		{ FWPM_CONDITION_VSWITCH_SOURCE_VM_ID, L"V-Switch Source VM ID" },
+		{ FWPM_CONDITION_VSWITCH_DESTINATION_INTERFACE_ID, L"V-Switch Destination Interface ID" },
+		{ FWPM_CONDITION_VSWITCH_DESTINATION_INTERFACE_TYPE, L"V-Switch Destination Interface Type" },
+		{ FWPM_CONDITION_VSWITCH_DESTINATION_VM_ID, L"V-Switch Destination VM ID" },
 	};
 	if (auto it = fields.find(key); it != fields.end())
 		return it->second;

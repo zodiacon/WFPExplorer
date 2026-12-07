@@ -27,6 +27,7 @@ Some WFP terms used in this guide:
 - A **layer** is a point in the Windows network stack where WFP checks traffic, such as *ALE Connect v4* (an outgoing IPv4 connection) or *Inbound Transport v6*. Each layer defines the **fields** that filters can test, such as the remote address or the application ID.
 - A **sublayer** groups filters inside a layer. Every sublayer that has filters in a layer is checked, from the highest weight to the lowest, and their decisions are combined.
 - A **filter** belongs to one layer and one sublayer. It has **conditions** on the layer's fields and an **action**: permit, block, or a callout. Within a sublayer, filters are checked by **effective weight**, from highest to lowest.
+- A filter's permit or block is **hard** or **soft**. A filter in a lower priority sublayer can override a soft action, but not a hard one: a soft permit can be blocked there, and a soft block can be permitted. A block is hard. A permit is soft unless the filter has the *Clear Action Right* flag. A callout decides for itself, and its permit or block is soft unless the filter has that flag. See [Filter Arbitration](https://learn.microsoft.com/windows/win32/fwp/filter-arbitration).
 - A **callout** is a function in a kernel driver that a filter can call to inspect or change traffic.
 - A **provider** is the product that owns a set of objects, for example *Microsoft Corporation* or *Windows Firewall*. A **provider context** holds data that a provider attaches to its filters.
 - A **session** is an open connection to the BFE. Objects added in a dynamic session are deleted when the session closes.
@@ -63,7 +64,7 @@ Open a layer map with **View > Layer Map**, or right-click a layer in the Layers
 
 - The layer is at the top.
 - Below it are the layer's sublayers in the order WFP evaluates them: from the highest weight on the left to the lowest on the right.
-- Under each sublayer are its filters, in evaluation order (by effective weight). Each filter shows its action. Green is permit, red is block, and the callout actions have their own colors.
+- Under each sublayer are its filters, in evaluation order (by effective weight). Each filter shows its action, and whether a permit or block is hard or soft. Green is permit, red is block, and the callout actions have their own colors. A hard action has a white border.
 - The callouts that the filters use are drawn next to them, connected to the filters that call them.
 
 ![Layer map of ALE Connect v4](images/layer-map.png)
@@ -113,7 +114,7 @@ Keys, IDs, weights and other numbers use a fixed-width font so they line up.
 
 ### Filters
 
-All the filters in the system, with their layer, sublayer, weight and effective weight, provider, number of conditions, and action. The icon shows the action: permit, block or callout.
+All the filters in the system, with their layer, sublayer, weight and effective weight, provider, number of conditions, and action. The icon shows the action: permit, block or callout. The **Hard/Soft** column shows whether a filter in a lower priority sublayer can override the action (*By callout*: the callout decides).
 
 ![Filters view](images/filters.png)
 
@@ -161,11 +162,11 @@ The properties of an object open from its list, from the Hierarchy tree, from a 
 
 ### Filter properties
 
-The **General** page shows the filter's key, ID, name, flags, weight and effective weight, and action. The buttons next to the provider, layer, sublayer and callout open their properties.
+The **General** page shows the filter's key, ID, name, flags, weight and effective weight, and action (with whether it's hard or soft). The buttons next to the provider, layer, sublayer and callout open their properties.
 
 ![Filter properties, General page](images/filter-properties.png)
 
-The **Conditions** page lists the filter's conditions: the field, how it's matched, the value's type, and the value. Select a condition to see its full value in the box below.
+The **Conditions** page lists the filter's conditions: the field, how it's matched, the value's type, and the value. Select a condition to see its full value in the box below. IP addresses, ranges and masks show as addresses, and RPC interface UUIDs and other GUID fields as GUIDs.
 
 ![Filter properties, Conditions page](images/filter-conditions.png)
 

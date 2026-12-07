@@ -53,6 +53,7 @@ CString CFiltersView::GetColumnText(HWND, int row, int col) {
 		case ColumnType::SubLayerKey: return StringHelper::GuidToString(info->subLayerKey);
 		case ColumnType::Weight: return StringHelper::WFPValueToString(info->weight, true);
 		case ColumnType::Action: return StringHelper::WFPFilterActionTypeToString(info->action.type);
+		case ColumnType::ActionRight: return StringHelper::WFPActionRightToString(StringHelper::WFPFilterActionRight(*info));
 		case ColumnType::ProviderData: return info->providerData.size == 0 ? L"" : std::format(L"{} Bytes", info->providerData.size).c_str();
 		case ColumnType::ActionKey:
 			if (fi.FilterAction.IsEmpty()) {
@@ -136,6 +137,7 @@ LRESULT CFiltersView::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	cm->AddColumn(L"Provider", 0, 240, ColumnType::ProviderName);
 	cm->AddColumn(L"Conditions", LVCFMT_RIGHT, 70, ColumnType::ConditionCount, ColumnFlags::Visible | ColumnFlags::Numeric);
 	cm->AddColumn(L"Action", LVCFMT_LEFT, 110, ColumnType::Action);
+	cm->AddColumn(L"Hard/Soft", LVCFMT_LEFT, 70, ColumnType::ActionRight);
 	cm->AddColumn(L"Action Filter/Callout", LVCFMT_LEFT, 120, ColumnType::ActionKey);
 	cm->AddColumn(L"Flags", LVCFMT_LEFT, 150, ColumnType::Flags);
 	cm->AddColumn(L"Provider Data", LVCFMT_RIGHT, 100, ColumnType::ProviderData);
@@ -207,6 +209,7 @@ void CFiltersView::DoSort(SortInfo const* si) {
 			case ColumnType::Desc: return SortHelper::Sort(filter1.Desc(), filter2.Desc(), asc);
 			case ColumnType::Id: return SortHelper::Sort(f1->filterId, f2->filterId, asc);
 			case ColumnType::Action: return SortHelper::Sort(f1->action.type, f2->action.type, asc);
+			case ColumnType::ActionRight: return SortHelper::Sort(StringHelper::WFPFilterActionRight(*f1), StringHelper::WFPFilterActionRight(*f2), asc);
 			case ColumnType::ActionKey: return SortHelper::Sort(filter1.FilterAction, filter2.FilterAction, asc);
 			case ColumnType::Flags: return SortHelper::Sort(f1->flags, f2->flags, asc);
 			case ColumnType::ProviderName: return SortHelper::Sort(GetProviderName(filter1), GetProviderName(filter2), asc);
